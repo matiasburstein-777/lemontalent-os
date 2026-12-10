@@ -151,6 +151,20 @@ Los pedidos están en la pantalla "Pedidos de mejora" (tabla `feedback`). Al ter
 - Columnas nuevas (`busquedas.*_web`, `candidatos.consentimiento_web`) se crean solas al arrancar (`migrarSitio`).
 - Tests: `test/sitio.test.js`.
 
+## Cambios en la web pedidos por el equipo (Pau, Maga)
+
+Cuando te pidan un cambio en la web (lemontalent.com):
+
+- Tocá solo `public/sitio/index.html` y, si hace falta, `public/sitio/assets/`. No cambies nada del sistema (`server/`, `public/app.js`, `shared/`) salvo que lo pidan explícitamente.
+- Es un solo archivo HTML, con los estilos y el JavaScript adentro. No agregues frameworks, librerías ni archivos nuevos de build.
+- Look elegido (nov-2026): títulos en Fraunces, textos en DM Sans, violeta `#48129E`, lima `#D7DF26` y fondos lavanda. No cambies tipografías ni colores si no lo piden.
+- Los textos se traducen: cada texto en español tiene `data-i18n="clave"` y su versión en inglés en el objeto `EN` del script. Si cambiás un texto en español, actualizá también el inglés, reescrito para que suene natural y no traducido literal.
+- Voz de Lemon: voseo ("contanos", "sumate"), frases cortas, sin signos de exclamación.
+- El equipo se arma desde la lista `EQUIPO` del archivo: para sumar a alguien, subí la foto a `public/sitio/assets/` y agregá una línea.
+- Las búsquedas abiertas no se editan en el HTML: salen del sistema (bloque "Publicación en la web" de cada búsqueda).
+- Antes de publicar, revisá en Preview `/sitio/` en desktop y en mobile.
+- **Al terminar, recordale a la persona que corra en el Shell** `bash scripts/subir-a-github.sh "qué cambió"` **después del Republish.** Si no, el próximo sync desde GitHub pisa el cambio.
+
 ## Tests
 
 - `npm test` corre `test/api.test.js` contra `TEST_DATABASE_URL` (una base de prueba que se vacía; si no es local, no corre salvo en CI). Cubre permisos por rol, link del cliente, opinión, login con bloqueo, sesiones y normalización de vínculos.
