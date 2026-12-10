@@ -23,6 +23,48 @@ const VENTANA = 60 * 60 * 1000;      // por hora
 const intentos = new Map();          // ip -> [timestamps]
 const ipDe = (req) => String(req.ip || req.headers["x-forwarded-for"] || "").split(",")[0].trim();
 
+function origenPermitidoPublico(origin) {
+  if (!origin) return false;
+  let url;
+  try { url = new URL(origin); } catch { return false; }
+  if (url.protocol !== "https:" || url.port || url.username || url.password || url.origin !== origin) return false;
+  const host = url.hostname.toLowerCase();
+  return host === "lemontalent.com"
+    || host === "www.lemontalent.com"
+    || (host.endsWith(".replit.app") && host.length > ".replit.app".length)
+    || (host.endsWith(".replit.dev") && host.length > ".replit.dev".length);
+}
+
+function corsRutaPublica(metodo) {
+  return (req, res, next) => {
+    const origin = req.get("Origin");
+    const allowedOrigin = origenPermitidoPublico(origin);
+    if (req.method === "OPTIONS") {
+      // El preflight solo existe en estas dos rutas y autoriza únicamente su método y Content-Type.
+      if (!allowedOrigin) return res.status(204).end();
+      const requestedMethod = req.get("Access-Control-Request-Method");
+      if (requestedMethod && requestedMethod.toUpperCase() !== metodo) return res.status(403).end();
+      const requestedHeaders = String(req.get("Access-Control-Request-Headers") || "")
+        .split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+      if (requestedHeaders.some((h) => h !== "content-type")) return res.status(403).end();
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Access-Control-Allow-Methods", `${metodo}, OPTIONS`);
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Access-Control-Max-Age", "600");
+      res.vary("Origin");
+      res.vary("Access-Control-Request-Method");
+      res.vary("Access-Control-Request-Headers");
+      return res.status(204).end();
+    }
+    if (allowedOrigin) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.vary("Origin");
+    }
+    return next();
+  };
+}
+
+
 export const normLi = (u) => String(u || "").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
 const txt = (v, max) => String(v ?? "").trim().slice(0, max);
 
@@ -71,7 +113,8 @@ export function registerSitio(app, { pool, newId, publicDir }) {
   });
 
   let cache = { t: 0, data: null };
-  app.get("/api/publico/busquedas", async (req, res, next) => {
+  app.options("/api/publico/busquedas", corsRutaPublica("GET"));
+  app.get("/api/publico/busquedas", corsRutaPublica("GET"), async (req, res, next) => {
     try {
       if (!cache.data || Date.now() - cache.t > 60_000) {
         const { rows } = await pool.query(
@@ -86,7 +129,8 @@ export function registerSitio(app, { pool, newId, publicDir }) {
   });
   app.locals.limpiarCacheSitio = () => { cache = { t: 0, data: null }; };
 
-  app.post("/api/publico/postular", async (req, res, next) => {
+  app.options("/api/publico/postular", corsRutaPublica("POST"));
+  app.post("/api/publico/postular", corsRutaPublica("POST"), async (req, res, next) => {
     const b0 = req.body || {};
     const M = MSG[b0.idioma === "en" ? "en" : "es"];
     const error = (status, msg) => res.status(status).json({ ok: false, error: msg });
