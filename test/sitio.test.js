@@ -126,3 +126,13 @@ test("en el dominio del sitio, / muestra la web; en el del OS, sigue el OS", asy
   assert.equal(ruta.status, 200);
   assert.ok((await ruta.text()).includes('id="busquedas"'));
 });
+
+test("CORS: la web, las vistas previas de Replit y localhost sí; otros dominios no", async () => {
+  const { origenPermitidoPublico: ok } = await import("../server/sitio.js");
+  for (const o of ["https://lemontalent.com", "https://www.lemontalent.com", "https://abc-00-xyz.picard.replit.dev",
+    "https://abc-00-xyz.picard.replit.dev:3000", "https://lemon-talent-sitio.replit.app", "http://localhost:5173", "http://127.0.0.1:8080"])
+    assert.equal(ok(o), true, o);
+  for (const o of ["https://evil.com", "http://lemontalent.com", "https://lemontalent.com.evil.com", "https://replit.dev",
+    "https://xreplit.dev", "http://abc.replit.dev", "null", ""])
+    assert.equal(ok(o), false, o);
+});

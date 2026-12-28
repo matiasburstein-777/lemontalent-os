@@ -154,7 +154,7 @@ Los pedidos están en la pantalla "Pedidos de mejora" (tabla `feedback`). Al ter
 ## La web de lemontalent.com (proyecto aparte)
 
 - Desde dic-2026, lemontalent.com sale de **otro proyecto de Replit: `lemon-talent-sitio`** (React + Vite), que arma y edita el equipo (Pau, Maga) con el Agent de Replit. Los cambios de la web se hacen allá, no en este proyecto.
-- Ese sitio usa la API pública de este sistema: `GET /api/publico/busquedas` y `POST /api/publico/postular`. Por eso esas dos rutas tienen CORS (`corsRutaPublica` en `server/sitio.js`) para `lemontalent.com`, `www.lemontalent.com` y subdominios `*.replit.app` / `*.replit.dev`. **No sacar ni cambiar ese CORS ni el formato de esas respuestas sin avisar**, porque la web deja de mostrar búsquedas o de recibir postulaciones.
+- Ese sitio usa la API pública de este sistema: `GET /api/publico/busquedas` y `POST /api/publico/postular`. Por eso esas dos rutas tienen CORS (`corsRutaPublica` en `server/sitio.js`) para `lemontalent.com`, `www.lemontalent.com`, las vistas previas de Replit (`*.replit.dev`, `*.replit.app`, `*.repl.co`, con o sin puerto) y `localhost` (pruebas del Agent). **No sacar ni cambiar ese CORS ni el formato de esas respuestas sin avisar**, porque la web deja de mostrar búsquedas o de recibir postulaciones.
 - `public/sitio/` (la versión anterior de la web, en `/sitio/`) queda como respaldo.
 
 ## Tests
