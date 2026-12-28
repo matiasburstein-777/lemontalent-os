@@ -247,6 +247,10 @@ const ops = {
     if (nombre === "feedback" && !vals.autorId) vals.autorId = user.id;
     await normalizarVinculos(pool, nombre, vals);
     const antes = await HX.leer(r, id);
+    if (nombre === "busquedas" && !antes) {
+      vals.publicarWeb ??= true;
+      vals.mostrarClienteWeb ??= false;
+    }
     if (nombre === "postulaciones") conEtapas(vals, antes, user);
     const row = { ...vals, [r.pk]: id };
     const q = db.insert(r.t).values(row);

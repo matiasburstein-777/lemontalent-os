@@ -33,7 +33,7 @@ before(async () => {
     ('w1','Head of Growth','Cliente Secreto','Maga','Activa','2026-11-01', true, false, 'Fintech en crecimiento', 'CABA · Híbrido', 'Liderar adquisición.', 'nota interna', 'JD interna', 'Marketing / Growth', 'https://secreto.com'),
     ('w2','SDR','Otro','Maga','Activa','2026-11-02', false, false, null, null, null, null, null, null, null),
     ('w3','CFO','Otro','Maga','Cancelada','2026-10-01', true, true, null, null, null, null, null, null, null),
-    ('w4','Account Executive','Payana','Maga','Activa','2026-11-03', true, true, 'Fintech', 'Remoto', null, null, null, null, 'https://www.payana.la')`);
+    ('w4','Account Executive','Payana','Maga','Activa','2026-11-03', true, true, 'Fintech', 'Remoto', 'Ventas B2B en México.', null, null, null, 'https://www.payana.la')`);
   await pool.query("INSERT INTO busquedas_fin (id, sueldo_bruto_ars) VALUES ('w1', 9999999)");
 });
 
