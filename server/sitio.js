@@ -23,16 +23,22 @@ const VENTANA = 60 * 60 * 1000;      // por hora
 const intentos = new Map();          // ip -> [timestamps]
 const ipDe = (req) => String(req.ip || req.headers["x-forwarded-for"] || "").split(",")[0].trim();
 
-function origenPermitidoPublico(origin) {
+// Orígenes que pueden leer búsquedas y mandar postulaciones desde otro dominio:
+// la web (lemontalent.com, proyecto lemon-talent-sitio), sus vistas previas de Replit
+// (*.replit.dev, *.replit.app, *.repl.co, con o sin puerto) y las pruebas locales del Agent (localhost).
+export function origenPermitidoPublico(origin) {
   if (!origin) return false;
   let url;
   try { url = new URL(origin); } catch { return false; }
-  if (url.protocol !== "https:" || url.port || url.username || url.password || url.origin !== origin) return false;
+  if (url.username || url.password || url.origin !== origin) return false;
   const host = url.hostname.toLowerCase();
-  return host === "lemontalent.com"
-    || host === "www.lemontalent.com"
-    || (host.endsWith(".replit.app") && host.length > ".replit.app".length)
-    || (host.endsWith(".replit.dev") && host.length > ".replit.dev".length);
+  if (url.protocol === "http:" || url.protocol === "https:") {
+    if (host === "localhost" || host === "127.0.0.1") return true;
+  }
+  if (url.protocol !== "https:") return false;
+  const sub = (dom) => host.endsWith("." + dom) && host.length > dom.length + 1;
+  if (host === "lemontalent.com" || host === "www.lemontalent.com") return !url.port;
+  return sub("replit.dev") || sub("replit.app") || sub("repl.co");
 }
 
 function corsRutaPublica(metodo) {
