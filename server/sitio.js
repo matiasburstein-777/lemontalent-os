@@ -126,6 +126,7 @@ export function registerSitio(app, { pool, newId, publicDir }) {
         const { rows } = await pool.query(
           `SELECT id, puesto, cliente, area, seniority, mostrar_cliente_web, rubro_web, ubicacion_web, descripcion_web, link_empresa_web
              FROM busquedas WHERE estado = 'Activa' AND publicar_web IS TRUE
+               AND REGEXP_REPLACE(COALESCE(descripcion_web, ''), '[[:space:]]', '', 'g') <> ''
              ORDER BY coalesce(fecha_reapertura, fecha_inicio) DESC NULLS LAST, id`);
         cache = { t: Date.now(), data: rows.map(busquedaPublica) };
       }

@@ -990,7 +990,7 @@ function sugerenciasBusqueda(b,id){
   return `<div class="section" id="b-suggested-list"><div class="panel-head"><span class="label">Candidatos sugeridos de la base</span><span class="muted">${rows.length}</span></div>${rows.length?`<div class="list">${rows.map(({c,why})=>`<div class="row"><div class="grow"><b>${esc(c.nombre)}</b><div class="muted">${esc(why)}${c.area?` · ${esc(c.area)}`:""}${c.seniority?` · ${esc(c.seniority)}`:""}</div></div><button class="btn sm" data-act="sugeridoAdd" data-bid="${bid}" data-cid="${c.id}">Sumar a Sourcing</button></div>`).join("")}</div>`:`<p class="muted">No hay coincidencias todavía. Completá cliente, área, seniority o puesto.</p>`}</div>`;
 }
 function drawerBusqueda(id){
-  const b=id?S.busquedas[id]:{estado:"Activa",fechaInicio:today(),bitacora:[]};
+  const b=id?S.busquedas[id]:{estado:"Activa",fechaInicio:today(),bitacora:[],publicarWeb:true,mostrarClienteWeb:false};
   if(!b) return;
   const fin=id?(S.fin[id]||{}):{};
   const recs=recruiters().map(r=>r.nombre); if(b.recruiter&&!recs.includes(b.recruiter)) recs.push(b.recruiter);
@@ -1016,6 +1016,7 @@ function drawerBusqueda(id){
     <div class="form">
     <label class="check full"><input id="b-pweb" type="checkbox"${b.publicarWeb?" checked":""}> Publicar en la web</label>
     <label class="check full"><input id="b-cweb" type="checkbox"${b.mostrarClienteWeb?" checked":""}> Mostrar el nombre del cliente</label>
+    <div id="b-web-warning" class="note full" hidden></div>
     ${field("Rubro","b-rweb",b.rubroWeb,"text")}${field("Web o red de la empresa (https://…)","b-lweb",b.linkEmpresaWeb,"text")}${field("Ubicación y modalidad","b-uweb",b.ubicacionWeb,"text")}
     ${farea("Descripción para la web","b-dweb",b.descripcionWeb,"full")}
     </div></div>`;
@@ -1036,6 +1037,16 @@ function drawerBusqueda(id){
   if(id) body+=archivosSection("busquedas",id);
   if(id) body+=histSection("busquedas",id);
   openDrawer(id?b.puesto:"Nueva búsqueda", id?`${esc(b.cliente)} · ${pillEstado(b.estado)}`:"", body, {save:{label:id?"Guardar cambios":"Crear búsqueda"}, del: id&&isAdmin?{label:"Eliminar"}:null, extra: id?`<button class="btn sm" data-act="repCliente" data-id="${id}">Reporte para el cliente</button>`:""});
+  const updateWebWarning=()=>{
+    const missing=!gv("b-dweb")?.trim()||!gv("b-rweb")?.trim()||!gv("b-uweb")?.trim();
+    const warning=$("#b-web-warning");
+    if(warning){warning.hidden=!(gv("b-estado")==="Activa"&&gv("b-pweb")&&missing);warning.textContent="No se ve en la web: falta completar los textos web";}
+  };
+  for(const fieldId of ["b-estado","b-pweb","b-dweb","b-rweb","b-uweb"]){
+    $("#"+fieldId)?.addEventListener("input",updateWebWarning);
+    $("#"+fieldId)?.addEventListener("change",updateWebWarning);
+  }
+  updateWebWarning();
   for(const sel of ["b-cliente","b-puesto","b-area","b-seniority","b-jd"]) $("#"+sel)?.addEventListener("input",()=>{const el=$("#b-suggested-list");if(el)el.outerHTML=sugerenciasBusqueda(b,id);});
   drawerSave.save.fn=async()=>{
     const puesto=gv("b-puesto"); let cliente=gv("b-cliente");
